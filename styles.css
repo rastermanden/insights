@@ -44,7 +44,10 @@
 
 * { box-sizing: border-box; }
 
-html, body {
+/* :where() keeps the legacy specificity while excluding pages on the new shell,
+   which set their own canvas, text size and scrolling. */
+:where(html:not(.carbon)),
+:where(html:not(.carbon)) body {
   margin: 0;
   padding: 0;
   background: var(--ibm-canvas);
@@ -343,7 +346,8 @@ h4 { font-size: 20px; font-weight: 400; line-height: 1.4; }
    Mobile safety: prevent horizontal page scroll so range sliders
    inside demo cards capture horizontal drag gestures correctly.
    ---------------------------------------------------------------- */
-html, body {
+:where(html:not(.carbon)),
+:where(html:not(.carbon)) body {
   overflow-x: hidden;
   max-width: 100vw;
 }
@@ -356,20 +360,20 @@ input[type="range"] {
   box-sizing: border-box;
 }
 @media (max-width: 600px) {
-  input[type="range"] { width: 100% !important; max-width: 100% !important; }
+  :where(html:not(.carbon)) input[type="range"] { width: 100% !important; max-width: 100% !important; }
 }
 
 /* Common demo containers go full-bleed on small screens so sliders
    have the full viewport to work in. */
 @media (max-width: 600px) {
-  body { padding: 0 !important; }
-  .calculator,
-  .container,
-  .card,
-  .app,
-  .panel,
-  .stage,
-  .wrap {
+  :where(html:not(.carbon)) body { padding: 0 !important; }
+  :where(html:not(.carbon)) .calculator,
+  :where(html:not(.carbon)) .container,
+  :where(html:not(.carbon)) .card,
+  :where(html:not(.carbon)) .app,
+  :where(html:not(.carbon)) .panel,
+  :where(html:not(.carbon)) .stage,
+  :where(html:not(.carbon)) .wrap {
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
@@ -378,9 +382,9 @@ input[type="range"] {
   }
   /* Form/label rows should not enforce a min-width that exceeds the
      viewport; let labels wrap above their inputs. */
-  .input-group label,
-  .ibm-form-row label,
-  label[for] { min-width: 0 !important; }
+  :where(html:not(.carbon)) .input-group label,
+  :where(html:not(.carbon)) .ibm-form-row label,
+  :where(html:not(.carbon)) label[for] { min-width: 0 !important; }
 }
 
 /* ---- Self-hosted IBM Plex (SIL OFL; see fonts/LICENSE.txt) ----
@@ -421,37 +425,35 @@ input[type="range"] {
 
 
 html.carbon {
-  color-scheme: light dark;
-
   /* Color: Carbon White (light) and Gray 100 (dark) */
-  --background:      light-dark(#ffffff, #161616);
-  --layer-01:        light-dark(#f4f4f4, #262626);
-  --layer-02:        light-dark(#ffffff, #393939);
-  --layer-hover-01:  light-dark(#e8e8e8, #333333);
-  --layer-selected:  light-dark(#e0e0e0, #393939);
-  --field-01:        light-dark(#f4f4f4, #262626);
-  --border-subtle:   light-dark(#e0e0e0, #393939);
-  --border-strong:   light-dark(#8d8d8d, #6f6f6f);
-  --text-primary:    light-dark(#161616, #f4f4f4);
-  --text-secondary:  light-dark(#525252, #c6c6c6);
-  --text-helper:     light-dark(#6f6f6f, #a8a8a8);
+  --background:      #ffffff;
+  --layer-01:        #f4f4f4;
+  --layer-02:        #ffffff;
+  --layer-hover-01:  #e8e8e8;
+  --layer-selected:  #e0e0e0;
+  --field-01:        #f4f4f4;
+  --border-subtle:   #e0e0e0;
+  --border-strong:   #8d8d8d;
+  --text-primary:    #161616;
+  --text-secondary:  #525252;
+  --text-helper:     #6f6f6f;
   --text-on-color:   #ffffff;
-  --link-primary:    light-dark(#0f62fe, #78a9ff);
-  --interactive:     light-dark(#0f62fe, #4589ff);
+  --link-primary:    #0f62fe;
+  --interactive:     #0f62fe;
   --button-primary:  #0f62fe;
   --button-primary-hover: #0050e6;
-  --focus:           light-dark(#0f62fe, #ffffff);
-  --highlight:       light-dark(#edf5ff, #001d6c);
-  --support-error:   light-dark(#da1e28, #fa4d56);
-  --support-success: light-dark(#24a148, #42be65);
-  --inverse-bg:      light-dark(#161616, #f4f4f4);
-  --inverse-text:    light-dark(#f4f4f4, #161616);
-  --footer-bg:       light-dark(#161616, #0b0b0b);
+  --focus:           #0f62fe;
+  --highlight:       #edf5ff;
+  --support-error:   #da1e28;
+  --support-success: #24a148;
+  --inverse-bg:      #161616;
+  --inverse-text:    #f4f4f4;
+  --footer-bg:       #161616;
   /* Data visualization: Carbon categorical palette, first steps */
-  --viz-1: light-dark(#6929c4, #8a3ffc);
-  --viz-2: light-dark(#1192e8, #33b1ff);
-  --viz-3: light-dark(#005d5d, #007d79);
-  --viz-4: light-dark(#9f1853, #ff7eb6);
+  --viz-1: #6929c4;
+  --viz-2: #1192e8;
+  --viz-3: #005d5d;
+  --viz-4: #9f1853;
 
   /* Spacing: Carbon scale */
   --sp-01: 2px; --sp-02: 4px; --sp-03: 8px; --sp-04: 12px; --sp-05: 16px;
@@ -479,8 +481,41 @@ html.carbon {
   --page-max: 1312px;
   --gutter: clamp(16px, 4vw, 32px);
 }
-html.carbon[data-theme="light"] { color-scheme: light; }
-html.carbon[data-theme="dark"] { color-scheme: dark; }
+
+/* light-dark() needs Chrome 123 / Safari 17.5. Older browsers keep the Carbon White
+   values above and never switch theme. */
+@supports (color: light-dark(#000, #fff)) {
+  html.carbon {
+    color-scheme: light dark;
+    --background:      light-dark(#ffffff, #161616);
+    --layer-01:        light-dark(#f4f4f4, #262626);
+    --layer-02:        light-dark(#ffffff, #393939);
+    --layer-hover-01:  light-dark(#e8e8e8, #333333);
+    --layer-selected:  light-dark(#e0e0e0, #393939);
+    --field-01:        light-dark(#f4f4f4, #262626);
+    --border-subtle:   light-dark(#e0e0e0, #393939);
+    --border-strong:   light-dark(#8d8d8d, #6f6f6f);
+    --text-primary:    light-dark(#161616, #f4f4f4);
+    --text-secondary:  light-dark(#525252, #c6c6c6);
+    --text-helper:     light-dark(#6f6f6f, #a8a8a8);
+    --link-primary:    light-dark(#0f62fe, #78a9ff);
+    --interactive:     light-dark(#0f62fe, #4589ff);
+    --focus:           light-dark(#0f62fe, #ffffff);
+    --highlight:       light-dark(#edf5ff, #001d6c);
+    --support-error:   light-dark(#da1e28, #fa4d56);
+    --support-success: light-dark(#24a148, #42be65);
+    --inverse-bg:      light-dark(#161616, #f4f4f4);
+    --inverse-text:    light-dark(#f4f4f4, #161616);
+    --footer-bg:       light-dark(#161616, #0b0b0b);
+    --viz-1: light-dark(#6929c4, #8a3ffc);
+    --viz-2: light-dark(#1192e8, #33b1ff);
+    --viz-3: light-dark(#005d5d, #007d79);
+    --viz-4: light-dark(#9f1853, #ff7eb6);
+  }
+  html.carbon[data-theme="light"] { color-scheme: light; }
+  html.carbon[data-theme="dark"] { color-scheme: dark; }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   html.carbon { --dur-fast-01: 0ms; --dur-fast-02: 0ms; --dur-moderate-01: 0ms; --dur-moderate-02: 0ms; }
@@ -490,7 +525,7 @@ html.carbon[data-theme="dark"] { color-scheme: dark; }
 html.carbon *,
 html.carbon *::before,
 html.carbon *::after { box-sizing: border-box; }
-html.carbon { -webkit-text-size-adjust: 100%; }
+html.carbon { -webkit-text-size-adjust: 100%; background: var(--background); }
 html.carbon body {
   margin: 0;
   background: var(--background);
@@ -517,6 +552,7 @@ html.carbon .skip-link {
 html.carbon .skip-link:focus { top: var(--sp-03); }
 /* Header */
 html.carbon .site-header {
+  view-transition-name: site-header;
   position: sticky; top: 0; z-index: 5;
   height: 48px; display: flex; align-items: center; gap: var(--sp-06);
   padding: 0 var(--gutter);
@@ -524,7 +560,7 @@ html.carbon .site-header {
   backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--border-subtle);
 }
-html.carbon .wordmark { display: flex; align-items: center; gap: var(--sp-03); color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 0.875rem; }
+html.carbon .wordmark { height: 100%; display: flex; align-items: center; gap: var(--sp-03); color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 0.875rem; }
 html.carbon .wordmark svg { width: 20px; height: 20px; }
 html.carbon .site-nav { display: flex; height: 100%; }
 html.carbon .site-nav a {
@@ -552,10 +588,6 @@ html.carbon .lead { font-size: clamp(1rem, 0.95rem + 0.3vw, 1.25rem); line-heigh
 html.carbon .hero { padding: clamp(32px, 4vw, 56px) 0 clamp(24px, 3vw, 40px); display: grid; gap: var(--sp-05); }
 html.carbon .hero .eyebrow { margin: 0; }
 html.carbon .hero h1 { font-size: var(--type-display); font-weight: 300; line-height: 1.17; letter-spacing: -0.4px; max-width: 28ch; }
-html.carbon .hero-facts { display: flex; gap: var(--sp-07); flex-wrap: wrap; margin-top: var(--sp-04); }
-html.carbon .hero-facts div { border-left: 1px solid var(--border-subtle); padding-left: var(--sp-05); }
-html.carbon .hero-facts dt { font-size: 0.75rem; color: var(--text-helper); letter-spacing: 0.32px; }
-html.carbon .hero-facts dd { margin: 0; font-size: 1.75rem; font-weight: 300; font-variant-numeric: tabular-nums; }
 /* Toolbar: search + filter */
 html.carbon .toolbar {
   display: flex; flex-wrap: wrap; gap: var(--sp-05); align-items: end; justify-content: space-between;
@@ -570,6 +602,14 @@ html.carbon .search input {
 }
 html.carbon .search input::placeholder { color: var(--text-helper); }
 html.carbon .search input:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* Number field: same fill and bottom rule as the search field */
+html.carbon .number-field { display: grid; gap: var(--sp-03); }
+html.carbon .number-field label { font-size: 0.875rem; color: var(--text-secondary); }
+html.carbon .number-field input {
+  height: 48px; padding: 0 var(--sp-05); font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  color: var(--text-primary); background: var(--field-01); border: 0; border-bottom: 1px solid var(--border-strong); border-radius: var(--radius);
+}
+html.carbon .number-field input:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 html.carbon .segmented { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
 html.carbon .segmented button {
   min-height: 48px; padding: 0 var(--sp-05); font: inherit; font-size: 0.875rem;
@@ -611,6 +651,7 @@ html.carbon .breadcrumb { display: flex; flex-wrap: wrap; gap: var(--sp-03); fon
 html.carbon .breadcrumb a { color: var(--link-primary); text-decoration: none; }
 html.carbon .breadcrumb a:hover { text-decoration: underline; }
 html.carbon .demo-head { padding: var(--sp-07) 0 var(--sp-07); display: grid; gap: var(--sp-04); }
+html.carbon .demo-head .eyebrow { margin: 0; }
 html.carbon .demo-head h1 { font-size: var(--type-h1); font-weight: 300; line-height: 1.2; }
 html.carbon .workspace {
   display: grid; gap: var(--sp-06);
@@ -621,24 +662,23 @@ html.carbon .workspace {
 html.carbon .workspace { grid-template-columns: 1fr; }
  }
 html.carbon .panel { background: var(--layer-01); border-radius: var(--radius); padding: var(--sp-06); box-shadow: var(--shadow-raised); }
-html.carbon .panel h2 { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.16px; margin-bottom: var(--sp-05); }
+html.carbon .panel h2 { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.16px; margin: 0; }
 html.carbon .controls { display: grid; gap: var(--sp-06); position: sticky; top: 64px; }
 @media (max-width: 960px) {
 html.carbon .controls { position: static; }
  }
 html.carbon .field-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-04); margin-bottom: var(--sp-03); }
 html.carbon .field-row label { font-size: 0.875rem; color: var(--text-secondary); }
-html.carbon .field-row output,
-html.carbon .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+html.carbon .field-row output { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 html.carbon .field-row output { font-size: 1rem; color: var(--text-primary); }
-html.carbon .slider-line { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: var(--sp-03); }
+html.carbon .slider-line { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--sp-03); }
 html.carbon .step-btn {
-  width: 40px; height: 40px; display: grid; place-items: center; font: inherit; font-size: 1.125rem;
+  width: 48px; height: 48px; display: grid; place-items: center; font: inherit; font-size: 1.125rem;
   background: var(--layer-02); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius); cursor: pointer;
   transition: background-color var(--dur-fast-02) var(--ease-productive);
 }
 html.carbon .step-btn:hover { background: var(--layer-hover-01); }
-html.carbon .range-ends { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-helper); letter-spacing: 0.32px; margin-top: var(--sp-02); padding: 0 48px; }
+html.carbon .range-ends { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-helper); letter-spacing: 0.32px; margin-top: var(--sp-02); padding: 0 56px; }
 html.carbon input[type="range"] {
   -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y;
 }
@@ -678,22 +718,11 @@ html.carbon .pager small { color: var(--text-secondary); font-size: 0.75rem; let
 html.carbon .pager a:last-child { text-align: right; }
 @media (max-width: 672px) {
 html.carbon .site-nav { display: none; }
-html.carbon .range-ends { padding: 0 48px; }
 html.carbon .pager { grid-template-columns: 1fr; }
 html.carbon .pager a:last-child { text-align: left; }
 
 }
-/* Install button (pwa.js) restyled to the system */
-html.carbon #pwa-install-btn {
-  background: var(--button-primary) !important; border-radius: var(--radius) !important; box-shadow: none !important;
-  font: 400 0.875rem/1 var(--font-sans) !important; padding: 15px 16px !important; min-height: 48px;
-}
-/* Touch targets: 48px on coarse pointers (Carbon touch spec) */
-html.carbon .panel h2 { margin-bottom: 0; }
-html.carbon .wordmark { height: 100%; }
-html.carbon .slider-line { grid-template-columns: 48px 1fr 48px; }
-html.carbon .step-btn { width: 48px; height: 48px; }
-html.carbon .range-ends { padding: 0 56px; }
+/* Breadcrumb links are text-sized; give coarse pointers a 44px target */
 @media (pointer: coarse) {
 html.carbon .breadcrumb { align-items: center; row-gap: 0; }
 html.carbon .breadcrumb > * { display: inline-flex; align-items: center; min-height: 44px; }

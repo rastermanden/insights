@@ -6,7 +6,7 @@
 <title>Planet effective temperature — Insights</title>
 <meta name="description" content="Calculate a planet's effective temperature from its albedo with the Stefan-Boltzmann law.">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../styles.css?v=2">
 <link rel="icon" type="image/svg+xml" href="../icons/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="../icons/favicon-16.png">
@@ -49,7 +49,7 @@
     <span aria-current="page">Earth temperature</span>
   </nav>
   <header class="demo-head">
-    <p class="eyebrow" style="margin:0">Physics · Stefan-Boltzmann law</p>
+    <p class="eyebrow">Physics · Stefan-Boltzmann law</p>
     <h1>Planet effective temperature</h1>
     <p class="lead">How much sunlight a planet reflects sets how warm it can get. Move the albedo and watch the temperature follow.</p>
   </header>
@@ -85,17 +85,19 @@
   </section>
 
   <article class="prose">
-    <h2>How the formula works</h2>
-    <p>Albedo (\( \alpha \)) is the fraction of sunlight a planet reflects, from 0 (no reflection) to 1 (complete reflection). Icy surfaces have a high albedo; dark surfaces have a low one.</p>
-    <p>This model has no atmosphere, so it ignores greenhouse gases and scattering that change a planet's actual temperature.</p>
+    <h2>Formula Explanation</h2>
+    <p>Albedo (\( \alpha \)) is the fraction of sunlight a planet reflects, ranging from 0 (no reflection) to 1 (complete reflection). For example, icy surfaces have high albedo, while dark surfaces have low albedo.</p>
+    <p>This calculation assumes a simplified model with no atmosphere, ignoring effects like greenhouse gases or atmospheric scattering that can alter the planet's actual temperature.</p>
+    <p>The effective temperature \( T \) of a planet is calculated using the formula:</p>
     <div class="formula">\[ T = \left( \frac{S (1 - \alpha)}{4 \sigma} \right)^{1/4} - 273.15 \]</div>
+    <p>where:</p>
     <ul>
-      <li>\( S \) is the solar constant, \( 1361 \, \text{W/m}^2 \).</li>
-      <li>\( \alpha \) is the albedo, from 0 to 1.</li>
-      <li>\( \sigma \) is the Stefan-Boltzmann constant, \( 5.670367 \times 10^{-8} \, \text{W/m}^2\text{K}^4 \).</li>
-      <li>Subtracting 273.15 converts kelvin to degrees Celsius.</li>
+      <li>\( S \) is the solar constant, the incoming solar radiation per unit area (\( 1361 \, \text{W/m}^2 \)),</li>
+      <li>\( \alpha \) is the albedo, the fraction of sunlight reflected by the planet (0 to 1),</li>
+      <li>\( \sigma \) is the Stefan-Boltzmann constant (\( 5.670367 \times 10^{-8} \, \text{W/m}^2\text{K}^4 \)),</li>
+      <li>The result is converted from Kelvin to Celsius by subtracting 273.15.</li>
     </ul>
-    <p>The factor of 4 is there because a planet absorbs sunlight over its cross-section, a disk, and radiates over its whole surface, a sphere.</p>
+    <p>This formula balances the absorbed solar energy and the radiated thermal energy. The factor of 4 accounts for the planet absorbing energy over its cross-sectional area (a disk) and radiating it over its entire surface area (a sphere).</p>
   </article>
 
   <nav class="pager" aria-label="More demos">
@@ -107,7 +109,7 @@
 <footer class="site-footer">
   <div class="inner">
     <div><strong>Insights</strong><br>Interactive math and physics demos.</div>
-    <div>Static site · no tracking · works offline</div>
+    <div>Static site · no tracking · no build</div>
   </div>
 </footer>
 
@@ -116,47 +118,34 @@ const S = 1361, sigma = 5.670367e-8;
 const T = a => { const t4 = S * (1 - a) / (4 * sigma); return t4 <= 0 ? -273.15 : Math.pow(t4, 0.25) - 273.15; };
 const xs = Array.from({ length: 101 }, (_, i) => i / 100);
 const slider = document.getElementById('albedo');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let chart;
 
-// Chart.js paints to a canvas, which cannot read light-dark(); rebuild with
-// resolved token colours whenever the theme changes.
-function draw() {
-  const color = Carbon.color;
-  const ink = color('var(--text-secondary)'), grid = color('var(--border-subtle)');
-  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-  Chart.defaults.font.size = 12;
-  Chart.defaults.color = ink;
-  const a = parseFloat(slider.value);
-  if (chart) chart.destroy();
-  chart = new Chart(document.getElementById('chart'), {
-    type: 'line',
-    data: { datasets: [
-      { data: xs.map(x => ({ x, y: T(x) })), borderColor: color('var(--interactive)'), borderWidth: 2, pointRadius: 0, tension: 0 },
-      { type: 'scatter', data: [{ x: a, y: T(a) }], backgroundColor: color('var(--support-error)'), pointRadius: 6, pointBorderColor: color('var(--background)'), pointBorderWidth: 2 },
-    ] },
-    options: {
-      maintainAspectRatio: false, animation: reduced.matches ? false : { duration: 150 },
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { type: 'linear', min: 0, max: 1, title: { display: true, text: 'Albedo' }, grid: { color: grid }, border: { color: grid } },
-        y: { title: { display: true, text: 'Temperature (°C)' }, grid: { color: grid }, border: { color: grid } },
-      },
+const view = Carbon.mountChart(document.getElementById('chart'), (c) => ({
+  type: 'line',
+  data: { datasets: [
+    { data: xs.map(x => ({ x, y: T(x) })), borderColor: c.accent, borderWidth: 2, pointRadius: 0, tension: 0 },
+    { type: 'scatter', data: [point()], backgroundColor: c.highlight, pointRadius: 6, pointBorderColor: c.background, pointBorderWidth: 2 },
+  ] },
+  options: {
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { type: 'linear', min: 0, max: 1, title: { display: true, text: 'Albedo' } },
+      y: { title: { display: true, text: 'Temperature (°C)' } },
     },
-  });
-}
+  },
+}));
+
+function point() { const a = parseFloat(slider.value); return { x: a, y: T(a) }; }
 
 function update() {
   const a = parseFloat(slider.value);
   document.getElementById('albedoOut').textContent = a.toFixed(2);
   document.getElementById('tempOut').textContent = T(a).toFixed(1).replace('-', '−') + ' °C';
-  if (chart) { chart.data.datasets[1].data = [{ x: a, y: T(a) }]; chart.update(); }
+  if (view.chart) { view.chart.data.datasets[1].data = [point()]; view.chart.update(); }
 }
 
 slider.addEventListener('input', update);
-document.addEventListener('carbon-themechange', draw);
 update();
-document.fonts.ready.then(draw);
 </script>
 </body>
 </html>

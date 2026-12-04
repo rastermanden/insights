@@ -3,6 +3,11 @@
 // for fonts (immutable), stale-while-revalidate for other static assets so a
 // changed stylesheet or script reaches users without a cache version bump,
 // with a tiny offline fallback to the landing page.
+//
+// Pages on the Carbon shell link styles.css?v=N. A returning visitor's first
+// load after a deploy is still served by the previous worker, which has no
+// entry under the new URL, so the page gets the fresh stylesheet instead of the
+// old cached one. Bump N here and in those pages whenever styles.css changes.
 
 const CACHE_VERSION = 'insights-v2';
 const APP_SHELL = [
@@ -10,6 +15,7 @@ const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
   './styles.css',
+  './styles.css?v=2',
   './carbon.js',
   './pwa.js',
   './fonts/ibm-plex-sans-latin.woff2',
@@ -61,7 +67,7 @@ self.addEventListener('fetch', (event) => {
   const isFont = url.pathname.endsWith('.woff2');
   event.respondWith(
     caches.match(request).then((cached) => {
-      const network = fetch(request).then((response) => {
+      const refresh = () => fetch(request).then((response) => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
@@ -69,10 +75,10 @@ self.addEventListener('fetch', (event) => {
         return response;
       });
       if (cached) {
-        if (!isFont) network.catch(() => {});
+        if (!isFont) refresh().catch(() => {});
         return cached;
       }
-      return network;
+      return refresh();
     })
   );
 });

@@ -294,25 +294,29 @@ Tokens are CSS custom properties on `html.carbon`, named after Carbon v11 roles,
 - Color: `--background`, `--layer-01`, `--layer-02`, `--layer-hover-01`, `--field-01`, `--border-subtle`, `--border-strong`, `--text-primary`, `--text-secondary`, `--text-helper`, `--link-primary`, `--interactive`, `--focus`, `--support-error`, `--support-success`, `--inverse-bg`, `--footer-bg`.
 - Data visualization: `--viz-1` to `--viz-4`, the first steps of the Carbon categorical palette.
 - Spacing: `--sp-01` (2px) to `--sp-12` (96px), the Carbon scale.
-- Type: IBM Plex Sans and Plex Mono, self-hosted from `fonts/` (latin subset, SIL OFL, no third-party request). Fluid sizes `--type-display`, `--type-h1`, `--type-h2`, `--type-h3`, `--type-stat`. Display and stat text use weight 300.
+- Type: IBM Plex Sans and Plex Mono, self-hosted from `fonts/`: the exact files Google Fonts served, with Sans in six script subsets (latin, latin-ext, cyrillic, cyrillic-ext, greek, vietnamese) and Mono in latin and latin-ext; SIL OFL, no third-party request. Fluid sizes `--type-display`, `--type-h1`, `--type-h2`, `--type-h3`, `--type-stat`. Display and stat text use weight 300.
 - Shape: `--radius: 0` and no shadow, as before.
 - Motion: Carbon durations `--dur-fast-01` to `--dur-moderate-02` and easings `--ease-productive`, `--ease-entrance`. Under `prefers-reduced-motion: reduce` every duration is 0. Scripted animation must check the same media query.
 
 ### Theme
 
-The page follows the device setting (`color-scheme: light dark`). The header switch sets `data-theme` on `<html>` and stores the choice in `localStorage` (`insights-theme`); `carbon.js` applies it before first paint. Canvas drawings cannot read `light-dark()`, so they call `Carbon.color('var(--token)')` and redraw on the `carbon-themechange` event. Charts must take every color from tokens, including grid, text and series, so they are correct in both themes.
+The page follows the device setting (`color-scheme: light dark`). Browsers without `light-dark()` (before Chrome 123 and Safari 17.5) get the Carbon White values as plain tokens and no dark theme. The header switch also updates the `theme-color` meta so phone browser bars match. The header switch sets `data-theme` on `<html>` and stores the choice in `localStorage` (`insights-theme`); `carbon.js` applies it before first paint. Canvas drawings cannot read `light-dark()`. For Chart.js, call `Carbon.mountChart(canvas, (palette) => config)`: it applies the Plex font, text, grid and animation defaults from tokens, hands back a token palette (`text`, `grid`, `background`, `accent`, `highlight`, `series`), and rebuilds the chart when the theme changes or fonts load. Other canvases use `Carbon.color('var(--token)')` and the `carbon-themechange` event. Charts must take every color from tokens, including grid, text and series, so they are correct in both themes.
 
 ### Shell and components
 
-Skip link, sticky 48px header with wordmark, topic links and theme switch, breadcrumb, page head (eyebrow, h1, lead), `.workspace` two-pane layout (controls panel plus chart frame, one column under 960px), `.panel`, slider with 48px stepper buttons (`data-step-for`, handled by `carbon.js`), `.stat` result, `.chart-frame`, `.prose` with `.formula`, `.pager` previous and next links, and the dark footer. Start page: `.hero`, `.toolbar` (search plus topic filter with counts), `.tiles` with one line pictogram per demo.
+Skip link, sticky 48px header with wordmark, topic links and theme switch, breadcrumb, page head (eyebrow, h1, lead), `.workspace` two-pane layout (controls panel plus chart frame, one column under 960px), `.panel`, slider with 48px stepper buttons (`data-step-for`, handled by `carbon.js`), `.number-field` for numeric input (48px, same fill and bottom rule as search), segmented control (`.segmented`), `.stat` result, `.chart-frame`, `.prose` with `.formula`, `.pager` previous and next links, and the dark footer. Start page: `.hero`, `.toolbar` (search plus topic filter with counts), `.tiles` with one line pictogram per demo.
 
 ### Accessibility floor
 
 WCAG 2.2 AA: one `h1` and one `main` per page, labelled inputs, 4.5:1 text contrast in both themes, visible 2px focus ring, controls at least 44px on touch, and no horizontal scroll at 390px.
 
+### Page transitions
+
+`carbon.js` opts pages into cross-document view transitions (`@view-transition`) unless the reader prefers reduced motion; the header keeps its own transition name so it stays still. It is done in script so pages not yet on the shell do not animate.
+
 ### Install and offline
 
-`manifest.webmanifest` uses white for theme and background. `pwa.js` draws the install button as a square Carbon primary button. `sw.js` precaches the shell, stylesheet, scripts and fonts; fonts are cache-first and other assets are stale-while-revalidate. Bump `CACHE_VERSION` when the precache list changes. CDN libraries are pinned to exact versions.
+`manifest.webmanifest` uses white for theme and background. `pwa.js` draws the install button as a square Carbon primary button. `sw.js` precaches the shell, stylesheet, scripts and fonts; fonts are cache-first and other assets are stale-while-revalidate. Pages on the shell link `styles.css?v=N`, so a returning visitor still served by the previous worker gets the new stylesheet on the first load; bump `N` in those pages and in `sw.js`, and `CACHE_VERSION`, whenever `styles.css` or the precache list changes. Offline support covers the shell and demos already visited; Chart.js and MathJax come from a CDN and are not cached, so a chart or typeset formula needs a connection. CDN libraries are pinned to exact versions.
 
 ## Colors
 
