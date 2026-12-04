@@ -300,7 +300,7 @@ Tokens are CSS custom properties on `html.carbon`, named after Carbon v11 roles,
 
 ### Theme
 
-The page follows the device setting (`color-scheme: light dark`). Browsers without `light-dark()` (before Chrome 123 and Safari 17.5) get the Carbon White values as plain tokens and no dark theme. The header switch also updates the `theme-color` meta so phone browser bars match. The header switch sets `data-theme` on `<html>` and stores the choice in `localStorage` (`insights-theme`); `carbon.js` applies it before first paint. Canvas drawings cannot read `light-dark()`. For Chart.js, call `Carbon.mountChart(canvas, (palette) => config)`: it applies the Plex font, text, grid and animation defaults from tokens, hands back a token palette (`text`, `grid`, `background`, `accent`, `highlight`, `series`), and rebuilds the chart when the theme changes or fonts load. Other canvases use `Carbon.color('var(--token)')` and the `carbon-themechange` event. Charts must take every color from tokens, including grid, text and series, so they are correct in both themes.
+The page follows the device setting (`color-scheme: light dark`). Browsers without `light-dark()` (before Chrome 123 and Safari 17.5) get the Carbon White values as plain tokens, `color-scheme: light` and no theme switch. The header switch also updates the `theme-color` meta so phone browser bars match. The header switch sets `data-theme` on `<html>` and stores the choice in `localStorage` (`insights-theme`); `carbon.js` applies it before first paint. Canvas drawings cannot read `light-dark()`. For Chart.js, call `Carbon.mountChart(canvas, (palette) => config)`: it applies the Plex font, text, grid and animation defaults from tokens, hands back a token palette (`text`, `grid`, `background`, `accent`, `highlight`, `series`), and rebuilds the chart when the theme changes or fonts load. Other canvases use `Carbon.color('var(--token)')` and the `carbon-themechange` event. Charts must take every color from tokens, including grid, text and series, so they are correct in both themes.
 
 ### Shell and components
 
@@ -308,7 +308,7 @@ Skip link, sticky 48px header with wordmark, topic links and theme switch, bread
 
 ### Accessibility floor
 
-WCAG 2.2 AA: one `h1` and one `main` per page, labelled inputs, 4.5:1 text contrast in both themes, visible 2px focus ring, controls at least 44px on touch, and no horizontal scroll at 390px.
+WCAG 2.2 AA: one `h1` and one `main` per page, labelled inputs, 4.5:1 text contrast in both themes, visible 2px focus ring, controls and touch targets at least 48px on touch screens (Carbon's touch size), and no horizontal scroll at 320px.
 
 ### Page transitions
 
@@ -316,7 +316,7 @@ WCAG 2.2 AA: one `h1` and one `main` per page, labelled inputs, 4.5:1 text contr
 
 ### Install and offline
 
-`manifest.webmanifest` uses white for theme and background. `pwa.js` draws the install button as a square Carbon primary button. `sw.js` precaches the shell, stylesheet, scripts and fonts; fonts are cache-first and other assets are stale-while-revalidate. Pages on the shell link `styles.css?v=N`, so a returning visitor still served by the previous worker gets the new stylesheet on the first load; bump `N` in those pages and in `sw.js`, and `CACHE_VERSION`, whenever `styles.css` or the precache list changes. Offline support covers the shell and demos already visited; Chart.js and MathJax come from a CDN and are not cached, so a chart or typeset formula needs a connection. CDN libraries are pinned to exact versions.
+`manifest.webmanifest` uses white for theme and background. `pwa.js` draws the install button as a square Carbon primary button. `sw.js` precaches the shell, stylesheet, scripts and fonts; fonts are cache-first and other assets are stale-while-revalidate. Pages on the shell link `styles.css?v=N` and `carbon.js?v=N`, so a returning visitor still served by the previous worker gets both files fresh on the first load. One rule: whenever `styles.css` or `carbon.js` changes, bump `N` in every page on the shell and in `sw.js`, and bump `CACHE_VERSION`. Offline support covers the shell and demos already visited; Chart.js and MathJax come from a CDN and are not cached, so a chart or typeset formula needs a connection. CDN libraries are pinned to exact versions.
 
 ## Colors
 

@@ -425,6 +425,8 @@ input[type="range"] {
 
 
 html.carbon {
+  color-scheme: light;
+
   /* Color: Carbon White (light) and Gray 100 (dark) */
   --background:      #ffffff;
   --layer-01:        #f4f4f4;
@@ -484,6 +486,9 @@ html.carbon {
 
 /* light-dark() needs Chrome 123 / Safari 17.5. Older browsers keep the Carbon White
    values above and never switch theme. */
+@supports not (color: light-dark(#000, #fff)) {
+  html.carbon .icon-btn[data-theme-toggle] { display: none; }
+}
 @supports (color: light-dark(#000, #fff)) {
   html.carbon {
     color-scheme: light dark;
@@ -558,7 +563,7 @@ html.carbon .site-header {
   padding: 0 var(--gutter);
   background: color-mix(in srgb, var(--background) 88%, transparent);
   backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: inset 0 -1px 0 var(--border-subtle);
 }
 html.carbon .wordmark { height: 100%; display: flex; align-items: center; gap: var(--sp-03); color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 0.875rem; }
 html.carbon .wordmark svg { width: 20px; height: 20px; }
@@ -680,7 +685,7 @@ html.carbon .step-btn {
 html.carbon .step-btn:hover { background: var(--layer-hover-01); }
 html.carbon .range-ends { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-helper); letter-spacing: 0.32px; margin-top: var(--sp-02); padding: 0 56px; }
 html.carbon input[type="range"] {
-  -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y;
 }
 html.carbon input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--interactive), var(--interactive)) 0 / var(--fill, 30%) 100% no-repeat, var(--border-strong); }
 html.carbon input[type="range"]::-moz-range-track { height: 2px; background: var(--border-strong); }
@@ -722,10 +727,10 @@ html.carbon .pager { grid-template-columns: 1fr; }
 html.carbon .pager a:last-child { text-align: left; }
 
 }
-/* Breadcrumb links are text-sized; give coarse pointers a 44px target */
+/* Breadcrumb links are text-sized; give coarse pointers a 48px target */
 @media (pointer: coarse) {
 html.carbon .breadcrumb { align-items: center; row-gap: 0; }
-html.carbon .breadcrumb > * { display: inline-flex; align-items: center; min-height: 44px; }
+html.carbon .breadcrumb > * { display: inline-flex; align-items: center; min-height: 48px; }
 html.carbon .breadcrumb { padding-top: var(--sp-04); }
 
 }

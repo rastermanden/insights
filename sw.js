@@ -4,10 +4,12 @@
 // changed stylesheet or script reaches users without a cache version bump,
 // with a tiny offline fallback to the landing page.
 //
-// Pages on the Carbon shell link styles.css?v=N. A returning visitor's first
-// load after a deploy is still served by the previous worker, which has no
-// entry under the new URL, so the page gets the fresh stylesheet instead of the
-// old cached one. Bump N here and in those pages whenever styles.css changes.
+// Pages on the Carbon shell link styles.css?v=N and carbon.js?v=N. A returning
+// visitor's first load after a deploy is still served by the previous worker,
+// which has no entry under the new URLs, so the page gets fresh files instead of
+// stale cached ones (stale-while-revalidate only updates the cache for the next
+// load). One rule: whenever styles.css or carbon.js changes, bump N in those
+// pages and in the precache list below, and bump CACHE_VERSION.
 
 const CACHE_VERSION = 'insights-v2';
 const APP_SHELL = [
@@ -16,7 +18,7 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './styles.css',
   './styles.css?v=2',
-  './carbon.js',
+  './carbon.js?v=2',
   './pwa.js',
   './fonts/ibm-plex-sans-latin.woff2',
   './fonts/ibm-plex-mono-latin-400.woff2',
