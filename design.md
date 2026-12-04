@@ -279,6 +279,45 @@ The system reaches for color rarely — IBM Blue marks links, primary CTAs, and 
 - `letter-spacing: 0.16px` on body is a Carbon precision detail — the small positive tracking is part of the brand voice.
 - Page rhythm: utility bar → top nav → hero with light-weight headline → feature card grid → customer logo marquee → enterprise feature row → training section → newsletter / sign-in CTA → dark footer.
 
+## Insights implementation: Carbon, modernized
+
+This section is the current contract for the site. Where it disagrees with the IBM marketing extraction below, this section wins. The extraction still describes the palette, type and geometry that the site keeps.
+
+### Opting in
+
+A page opts in to the new system with `<html class="carbon">`. Everything in the new system in `styles.css` is scoped under `html.carbon`, so demos that have not moved yet keep their legacy `.ibm-*` look. Moved so far: the start page and `physics/earth_temperature.html`. Every other demo still uses its own inline styling. When a demo moves, drop its inline styles and use the shared shell and components.
+
+### Tokens
+
+Tokens are CSS custom properties on `html.carbon`, named after Carbon v11 roles, with `light-dark()` carrying the Carbon White (light) and Gray 100 (dark) values.
+
+- Color: `--background`, `--layer-01`, `--layer-02`, `--layer-hover-01`, `--field-01`, `--border-subtle`, `--border-strong`, `--text-primary`, `--text-secondary`, `--text-helper`, `--link-primary`, `--interactive`, `--focus`, `--support-error`, `--support-success`, `--inverse-bg`, `--footer-bg`.
+- Data visualization: `--viz-1` to `--viz-4`, the first steps of the Carbon categorical palette.
+- Spacing: `--sp-01` (2px) to `--sp-12` (96px), the Carbon scale.
+- Type: IBM Plex Sans and Plex Mono, self-hosted from `fonts/`: the exact files Google Fonts served, with Sans in six script subsets (latin, latin-ext, cyrillic, cyrillic-ext, greek, vietnamese) and Mono in latin and latin-ext; SIL OFL, no third-party request. Fluid sizes `--type-display`, `--type-h1`, `--type-h2`, `--type-h3`, `--type-stat`. Display and stat text use weight 300.
+- Shape: `--radius: 0` and no shadow, as before.
+- Motion: Carbon durations `--dur-fast-01` to `--dur-moderate-02` and easings `--ease-productive`, `--ease-entrance`. Under `prefers-reduced-motion: reduce` every duration is 0. Scripted animation must check the same media query.
+
+### Theme
+
+The page follows the device setting (`color-scheme: light dark`). Browsers without `light-dark()` (before Chrome 123 and Safari 17.5) get the Carbon White values as plain tokens, `color-scheme: light` and no theme switch. The header switch also updates the `theme-color` meta so phone browser bars match. The header switch sets `data-theme` on `<html>` and stores the choice in `localStorage` (`insights-theme`); `carbon.js` applies it before first paint. Canvas drawings cannot read `light-dark()`. For Chart.js, call `Carbon.mountChart(canvas, (palette) => config)`: it applies the Plex font, text, grid and animation defaults from tokens, hands back a token palette (`text`, `grid`, `background`, `accent`, `highlight`, `series`), and rebuilds the chart when the theme changes or fonts load. Other canvases use `Carbon.color('var(--token)')` and the `carbon-themechange` event. Charts must take every color from tokens, including grid, text and series, so they are correct in both themes.
+
+### Shell and components
+
+Skip link, sticky 48px header with wordmark, topic links and theme switch, breadcrumb, page head (eyebrow, h1, lead), `.workspace` two-pane layout (controls panel plus chart frame, one column under 960px), `.panel`, slider with 48px stepper buttons (`data-step-for`, handled by `carbon.js`), `.number-field` for numeric input (48px, same fill and bottom rule as search), segmented control (`.segmented`), `.stat` result, `.chart-frame`, `.prose` with `.formula`, `.pager` previous and next links, and the dark footer. Start page: `.hero`, `.toolbar` (search plus topic filter with counts), `.tiles` with one line pictogram per demo.
+
+### Accessibility floor
+
+WCAG 2.2 AA: one `h1` and one `main` per page, labelled inputs, 4.5:1 text contrast in both themes, visible 2px focus ring, controls and touch targets at least 48px on touch screens (Carbon's touch size), and no horizontal scroll at 320px.
+
+### Page transitions
+
+`carbon.js` opts pages into cross-document view transitions (`@view-transition`) unless the reader prefers reduced motion; the header keeps its own transition name so it stays still. It is done in script so pages not yet on the shell do not animate.
+
+### Install and offline
+
+`manifest.webmanifest` uses white for theme and background. `pwa.js` draws the install button as a square Carbon primary button. `sw.js` precaches the shell, stylesheet, scripts and fonts; fonts are cache-first and other assets are stale-while-revalidate. Pages on the shell link `styles.css?v=N` and `carbon.js?v=N`, so a returning visitor still served by the previous worker gets both files fresh on the first load. One rule: whenever `styles.css` or `carbon.js` changes, bump `N` in every page on the shell and in `sw.js`, and bump `CACHE_VERSION`. Offline support covers the shell and demos already visited; Chart.js and MathJax come from a CDN and are not cached, so a chart or typeset formula needs a connection. CDN libraries are pinned to exact versions.
+
 ## Colors
 
 > Source pages: ibm.com (home), /software/ai-productivity, /consulting, /products/cloud-pak-for-aiops, /products/bare-metal-servers, community.ibm.com.
@@ -546,5 +585,5 @@ The brand commits to flat 0px corners. The other tokens exist for product / mobi
 
 - IBM's product surfaces (cloud-pak, watson, datacap) have richer Carbon component usage (data tables, graph cells, breadcrumbs, contextual menus) that aren't present on the marketing pages inspected — those components live in Carbon's documentation rather than in the marketing extraction.
 - Form-field error and validation styling is documented in Carbon docs; the inspected pages didn't render error states.
-- Dark mode is documented in Carbon as Gray-100 theme but isn't exposed on these marketing pages — only the footer inverts. The full dark theme is a separate Carbon palette not extracted here.
+- The marketing pages expose no dark mode. Insights adds one using Carbon's Gray 100 values; see Insights implementation.
 - The community.ibm.com sub-domain uses a different chrome (community-platform white-label) that approximates Carbon but isn't strict — the documented system applies to ibm.com proper.

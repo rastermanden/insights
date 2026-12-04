@@ -37,6 +37,8 @@ Key tokens (mirrored as CSS variables in `styles.css`):
 - Type: IBM Plex Sans (weight 300 for display 42px+, 400 for body, 600 for emphasis), `letter-spacing: 0.16px` on body.
 - Geometry: square corners (`border-radius: 0`) on every button, card, input, container. No drop shadows.
 
+Pages on the new shell use `<html class="carbon">`, `carbon.js` (theme switch, sliders) and the self-hosted fonts in `fonts/`; see "Insights implementation" in `design.md`. Demos not yet moved keep their inline styling and the legacy `.ibm-*` rules.
+
 `styles.css` provides shared base styles, `.ibm-*` utility classes (top-nav, page shell, tile grid, hero, footer, buttons, inputs), and mobile safety rules that prevent horizontal page scroll so range sliders capture touch drags correctly.
 
 ## Branching policy

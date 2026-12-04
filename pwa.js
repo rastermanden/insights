@@ -22,18 +22,21 @@
     installBtn.type = 'button';
     installBtn.textContent = 'Install app';
     installBtn.setAttribute('aria-label', 'Install Insights as an app');
+    // Inline so it looks the same on pages with and without the shared stylesheet.
+    // Carbon primary button: square, flat, 48px touch target.
     installBtn.style.cssText = [
       'position:fixed',
       'right:16px',
       'bottom:16px',
       'z-index:9999',
-      'padding:10px 16px',
-      'border:none',
-      'border-radius:999px',
-      'background:#1e3a8a',
+      'min-height:48px',
+      'padding:0 16px',
+      'border:0',
+      'border-radius:0',
+      'background:#0f62fe',
       'color:#fff',
-      "font:600 14px/1 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif",
-      'box-shadow:0 4px 12px rgba(30,58,138,0.3)',
+      "font:400 14px/1 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif",
+      'letter-spacing:0.16px',
       'cursor:pointer'
     ].join(';');
     installBtn.addEventListener('click', async () => {
